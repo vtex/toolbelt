@@ -20,6 +20,7 @@ export class SessionManagerMock implements ISessionManager {
   public userLogged: string
   public lastUsedAccount: string
   public lastUsedWorkspace: string
+  public pinnedContext = null
 
   constructor() {
     this.account = 'currAccount'

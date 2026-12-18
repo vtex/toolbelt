@@ -32,6 +32,14 @@ const { initTimeStartTime } = require('../../../bin/run')
 
 let loginPending = false
 
+// Goes to stderr so it never mixes with output that scripts parse.
+const logPinnedContext = () => {
+  const { pinnedContext, account, workspace } = SessionManager.getSingleton()
+  if (pinnedContext) {
+    process.stderr.write(`Context: ${account}/${workspace} (from ${pinnedContext.source})\n`)
+  }
+}
+
 const logToolbeltVersion = () => {
   log.debug(`Toolbelt version: ${pkg.version}`)
 }
@@ -112,6 +120,8 @@ const main = async (options?: HookKeyOrOptions<'init'>, calculateInitTime?: bool
   logToolbeltVersion()
   log.debug('node %s - %s %s', process.version, os.platform(), os.release())
   log.debug(args)
+
+  logPinnedContext()
 
   await checkLogin(options.id, options.argv ?? [])
 

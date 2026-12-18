@@ -2,6 +2,7 @@ import Configstore from 'configstore'
 import { name as pkgName } from '../../../package.json'
 import { join } from 'path'
 import { PathConstants } from '../../lib/constants/Paths'
+import { withFileLock } from './fileLock'
 
 export abstract class SessionsPersisterBase {
   public abstract clearData(): void
@@ -29,6 +30,12 @@ export abstract class SessionsPersisterBase {
 
   public abstract getAccountRefreshToken(account: string): string
   public abstract saveAccountRefreshToken(account: string, refreshToken: string): void
+
+  /**
+   * Serializes token renewal for an account across processes. Optional: a
+   * persister without it renews unlocked.
+   */
+  public withAccountTokenLock?<T>(account: string, fn: () => Promise<T>): Promise<T>
 }
 
 export class SessionsPersister extends SessionsPersisterBase {
@@ -130,5 +137,9 @@ export class SessionsPersister extends SessionsPersisterBase {
 
   public saveAccountRefreshToken(account: string, refreshToken: string) {
     this.tokenCacheStore.set(`${account}_refresh_token`, refreshToken)
+  }
+
+  public withAccountTokenLock<T>(account: string, fn: () => Promise<T>): Promise<T> {
+    return withFileLock(join(PathConstants.SESSION_FOLDER, `refresh-${account}.lock`), fn)
   }
 }

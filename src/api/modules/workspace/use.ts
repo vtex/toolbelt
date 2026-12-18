@@ -1,7 +1,8 @@
 import { createFlowIssueError } from '../../error/utils'
 import { SessionManager } from '../../session/SessionManager'
 import log from '../../logger'
-import { handleErrorCreatingWorkspace, workspaceCreator } from './create'
+import { handleErrorCreatingWorkspace, workspaceCreator, workspaceExists } from './create'
+import { createWorkspacesClient } from '../../clients/IOClients/infra/Workspaces'
 import workspaceReset from './reset'
 import { Messages } from '../../../lib/constants/Messages'
 
@@ -22,6 +23,10 @@ export default async (name: string, options?: WorkspaceUseOptions) => {
     }
   }
 
+  if (await leftPinnedWorkspaceBehind(session, name)) {
+    return
+  }
+
   const result = await session.workspaceSwitch({
     targetWorkspace: name,
     workspaceCreation: {
@@ -38,4 +43,30 @@ export default async (name: string, options?: WorkspaceUseOptions) => {
 
   const { account, workspace } = session
   log.info(Messages.USE_SUCCESS(workspace, account))
+}
+
+/**
+ * `vtex workspace promote` and `vtex workspace delete --force` remove the
+ * current workspace and then move to master. A pinned process cannot move, so
+ * when the pinned workspace is gone it warns and stops here, and the command
+ * that removed it still exits with success. A pinned workspace that still
+ * exists goes on to the usual refusal in SessionManager.
+ */
+const leftPinnedWorkspaceBehind = async (session: SessionManager, target: string) => {
+  const pinned = session.pinnedContext
+  if (!pinned || target !== 'master' || session.workspace === 'master') {
+    return false
+  }
+
+  const { account, workspace, token } = session
+  const workspaces = createWorkspacesClient({ account, workspace: 'master', authToken: token })
+  if (await workspaceExists(account, workspace, workspaces)) {
+    return false
+  }
+
+  log.warn(
+    `Workspace ${workspace} no longer exists and ${pinned.source} still points to it. ` +
+      `Set VTEX_WORKSPACE=master, or another workspace, for the next commands.`
+  )
+  return true
 }

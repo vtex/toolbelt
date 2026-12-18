@@ -60,7 +60,13 @@ const getTargetLogin = async ({ account: optionAccount, workspace: optionWorkspa
     account: previousAccount,
     workspace: previousWorkspace,
     userLogged: previousUserLogged,
+    pinnedContext,
   } = SessionManager.getSingleton()
+
+  // A pinned context already says where to log in: never prompt for it.
+  if (pinnedContext && previousAccount) {
+    return { targetAccount: optionAccount || previousAccount, targetWorkspace: optionWorkspace || previousWorkspace }
+  }
 
   const targetWorkspace = optionWorkspace || 'master'
 
