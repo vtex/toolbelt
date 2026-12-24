@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `vtex deploy --force` skips the 7-minute testing period again. Since `@vtex/api` 7.x, the query string passed to `Registry.validateApp` was ignored, so `ignoreWaitPeriod` never reached the registry. ([#1282](https://github.com/vtex/toolbelt/issues/1282))
+
 ## [4.4.0]
 
 ### Added
