@@ -73,7 +73,7 @@ export class LoginServer {
     return asyncRetry(
       async (bail, attemptNumber) => {
         try {
-          // detectPort will get the specified port or, if it's in use, another ramdom unnused port
+          // detectPort will get the specified port or, if it's in use, another random unused port
           this.port = await detectPort(3000)
           this.server = await this.initServer(this.port)
           logger.debug(`LoginServer started on http://${LoginServer.HOSTNAME}:${this.port}`)
