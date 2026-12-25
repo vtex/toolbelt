@@ -20,7 +20,7 @@ export const Messages = {
       `yarn`
     )}, update running ${ColorifyConstants.COMMAND_OR_VTEX_REF(`yarn global add vtex`)}.` +
     `\n\n` +
-    `• If you installed using our new method there is in alpha-version, update running ${ColorifyConstants.COMMAND_OR_VTEX_REF(
+    `• If you installed using our new method, which is in alpha version, update running ${ColorifyConstants.COMMAND_OR_VTEX_REF(
       `vtex autoupdate`
     )}.\n`,
   UPDATE_TOOLBELT_NPM: () =>

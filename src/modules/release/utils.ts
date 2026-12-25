@@ -54,9 +54,9 @@ export class ReleaseUtils {
 
   public commit = (tagName: string) => {
     const commitMessage = `Release ${tagName}`
-    let successMessage = `File(s) ${this.versionFile} commited`
+    let successMessage = `File(s) ${this.versionFile} committed`
     if (existsSync(this.changelogPath)) {
-      successMessage = `Files ${this.versionFile} ${this.changelogPath} commited`
+      successMessage = `Files ${this.versionFile} ${this.changelogPath} committed`
     }
     return this.runCommand(`git commit -m "${commitMessage}"`, successMessage, true)
   }
